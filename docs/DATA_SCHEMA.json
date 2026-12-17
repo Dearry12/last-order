@@ -1,0 +1,760 @@
+{
+  "schemaMeta": {
+    "projectTitle": "Last Order",
+    "schemaVersion": "1.0.0",
+    "coordinateConvention": "Zero-indexed orthogonal grid: x=0 is column 1 (leftmost fortress gate), x=9 is column 10 (rightmost spawn), y=0 is top row.",
+    "statConvention": "unit.stats stores base class stats; growth bonuses and equipment modifiers are applied during combat calculation to prevent double counting."
+  },
+  "validationRules": {
+    "fortressGridSize": { "cols": 10, "rows": 6 },
+    "expeditionGridSizes": [
+      { "cols": 7, "rows": 7 },
+      { "cols": 8, "rows": 8 }
+    ],
+    "toughnessMaxByStars": {
+      "1": 3,
+      "2": 3,
+      "3": 2,
+      "4": 1
+    },
+    "classIds": [
+      "shield_guard",
+      "line_lancer",
+      "sharpshooter",
+      "shadow_scout",
+      "field_medic"
+    ],
+    "basicEnemyArchetypes": [
+      "line_crawler",
+      "wooden_rammer",
+      "dark_archer",
+      "ember_bearer",
+      "swift_raider",
+      "rubble_sapper"
+    ],
+    "eliteEnemyArchetypes": [
+      "iron_knight",
+      "stone_catapult",
+      "chain_hunter",
+      "battering_giant"
+    ],
+    "positiveTraits": [
+      "calm_under_pressure",
+      "iron_hands",
+      "light_footed",
+      "guardian_instinct",
+      "high_discipline",
+      "patient_marksman"
+    ],
+    "flawTraits": [
+      "arrogant",
+      "coward",
+      "stubborn",
+      "reckless",
+      "vengeful",
+      "quick_fatigue"
+    ],
+    "recruitmentOdds": {
+      "baseRarityPercent": { "1": 55, "2": 30, "3": 12, "4": 3 },
+      "classWeightsPercent": {
+        "shield_guard": 24,
+        "line_lancer": 24,
+        "sharpshooter": 20,
+        "shadow_scout": 16,
+        "field_medic": 16
+      },
+      "regularCostCoins": 30,
+      "roleSelectionCostCoins": 55,
+      "pityThreeStarAt": 6,
+      "pityThreeStarSplitPercent": { "3": 80, "4": 20 },
+      "pityFourStarAt": 21
+    },
+    "combatConstants": {
+      "positionMultipliers": { "front": 1.0, "side": 1.15, "back": 1.3 },
+      "backstabDefenseIgnoreRatio": 0.5,
+      "synergyMultiplierCap": 1.25,
+      "wallRangedDamageReduction": 0.2,
+      "giantFallDamage": 5,
+      "waveTurnTargetRange": { "min": 5, "max": 8 }
+    },
+    "turnPhaseOrder": [
+      "enemy_intent",
+      "commander_order",
+      "player_turn",
+      "environment_resolution",
+      "enemy_execution",
+      "wave_evaluation"
+    ],
+    "eventCardIds": [
+      "evt_low_star_friction",
+      "evt_night_after_rescue",
+      "evt_empty_barracks_seat",
+      "evt_frontline_scars",
+      "evt_relic_dispute",
+      "evt_voice_beyond_wall"
+    ]
+  },
+  "gridExample": {
+    "gridId": "fortress_gate_01",
+    "mode": "fortress_defense",
+    "cols": 10,
+    "rows": 6,
+    "displayRotation": 0,
+    "tiles": [
+      {
+        "x": 0,
+        "y": 2,
+        "zone": "gate_core",
+        "terrain": "gate",
+        "moveCost": 1,
+        "passable": true,
+        "blocksLineOfSight": false,
+        "elevation": 0,
+        "occupantId": null,
+        "droppedGearIds": [],
+        "statusEffect": null,
+        "trapState": null
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "zone": "wall_backline",
+        "terrain": "wall",
+        "moveCost": 2,
+        "passable": true,
+        "blocksLineOfSight": false,
+        "elevation": 1,
+        "rangeBonus": 1,
+        "rangedDamageReduction": 0.2,
+        "occupantId": "unit_002",
+        "droppedGearIds": [],
+        "statusEffect": null,
+        "trapState": null
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "zone": "main_combat",
+        "terrain": "rubble",
+        "moveCost": 99,
+        "passable": false,
+        "blocksLineOfSight": true,
+        "destructible": true,
+        "structureHp": 2,
+        "collisionDamage": 2,
+        "occupantId": null,
+        "droppedGearIds": [],
+        "statusEffect": null,
+        "trapState": null
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "zone": "main_combat",
+        "terrain": "trap",
+        "moveCost": 1,
+        "passable": true,
+        "blocksLineOfSight": false,
+        "occupantId": null,
+        "droppedGearIds": [],
+        "statusEffect": null,
+        "trapState": {
+          "armed": true,
+          "damage": 2,
+          "rootsTarget": true,
+          "triggeredBy": "any_enemy"
+        }
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "zone": "main_combat",
+        "terrain": "fire",
+        "moveCost": 1,
+        "passable": true,
+        "blocksLineOfSight": false,
+        "occupantId": null,
+        "droppedGearIds": ["eq_012"],
+        "statusEffect": {
+          "type": "burn",
+          "damagePerTurn": 1,
+          "remainingTurns": 2,
+          "sourceId": "enemy_05"
+        },
+        "trapState": null
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "zone": "main_combat",
+        "terrain": "pit",
+        "moveCost": 99,
+        "passable": false,
+        "blocksLineOfSight": false,
+        "instantKillGround": true,
+        "giantFallDamage": 5,
+        "occupantId": null,
+        "droppedGearIds": [],
+        "statusEffect": null,
+        "trapState": null
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "zone": "arena",
+        "terrain": "exit",
+        "moveCost": 1,
+        "passable": true,
+        "blocksLineOfSight": false,
+        "note": "Used exclusively in tower_expedition mode for controlled evacuation."
+      }
+    ]
+  },
+  "unitExample": {
+    "unitId": "unit_002",
+    "name": "Sera",
+    "classId": "shield_guard",
+    "stars": 2,
+    "state": "active",
+    "position": { "x": 2, "y": 1 },
+    "facing": "east",
+    "stats": {
+      "hp": 8,
+      "maxHp": 8,
+      "attack": 2,
+      "defense": 2,
+      "moveRange": 2,
+      "attackRangeMin": 1,
+      "attackRangeMax": 1,
+      "attackPattern": "melee_push"
+    },
+    "growth": {
+      "toughnessSpent": 1,
+      "toughnessMax": 3,
+      "toughnessProgress": 0.5,
+      "bonusHp": 1,
+      "bonusAttack": 0,
+      "bonusDefense": 0,
+      "elitesDefeated": 1,
+      "survivedDownedCount": 1
+    },
+    "traits": {
+      "positive": "calm_under_pressure",
+      "flaw": "reckless"
+    },
+    "bonds": [
+      {
+        "partnerId": "unit_004",
+        "partnerName": "Raka",
+        "type": "blood_debt",
+        "partnerAlive": false,
+        "formedAtWave": 3
+      }
+    ],
+    "equipment": {
+      "weaponOrToolId": null,
+      "armorOrCharmId": "eq_005"
+    },
+    "status": {
+      "isDowned": false,
+      "downedTurnsLeft": 0,
+      "shakenTurnsLeft": 1,
+      "fatigueStacks": 0,
+      "shieldStacks": 1,
+      "canSplitMove": false,
+      "hasMoved": false,
+      "hasActed": false,
+      "lastAttackerEnemyId": "enemy_03",
+      "relicImmunityAvailable": true
+    },
+    "serviceRecord": {
+      "wavesSurvived": 5,
+      "floorsCleared": 3
+    }
+  },
+  "enemiesExample": [
+    {
+      "enemyId": "enemy_03",
+      "archetypeId": "iron_knight",
+      "tier": "elite",
+      "isGiant": false,
+      "name": "Ksatria Besi",
+      "position": { "x": 5, "y": 2 },
+      "facing": "west",
+      "stats": {
+        "hp": 11,
+        "maxHp": 11,
+        "attack": 4,
+        "defense": 2,
+        "moveRange": 2,
+        "attackRangeMin": 1,
+        "attackRangeMax": 1,
+        "gateDamage": 2
+      },
+      "properties": {
+        "immuneFrontPush": true,
+        "shakenTurnsLeft": 0,
+        "markedByCommander": false,
+        "pushDisabledThisTurn": false
+      },
+      "intentId": "intent_03"
+    },
+    {
+      "enemyId": "enemy_07",
+      "archetypeId": "dark_archer",
+      "tier": "basic",
+      "isGiant": false,
+      "name": "Pemanah Gelap",
+      "position": { "x": 7, "y": 1 },
+      "facing": "west",
+      "stats": {
+        "hp": 3,
+        "maxHp": 3,
+        "attack": 3,
+        "defense": 0,
+        "moveRange": 2,
+        "attackRangeMin": 2,
+        "attackRangeMax": 4,
+        "gateDamage": 1
+      },
+      "properties": {
+        "immuneFrontPush": false,
+        "shakenTurnsLeft": 0,
+        "markedByCommander": false,
+        "pushDisabledThisTurn": false
+      },
+      "intentId": "intent_07"
+    },
+    {
+      "enemyId": "enemy_09",
+      "archetypeId": "stone_catapult",
+      "tier": "elite",
+      "isGiant": false,
+      "name": "Pelontar Batu",
+      "position": { "x": 8, "y": 3 },
+      "facing": "west",
+      "stats": {
+        "hp": 9,
+        "maxHp": 9,
+        "attack": 4,
+        "defense": 1,
+        "moveRange": 1,
+        "attackRangeMin": 3,
+        "attackRangeMax": 5,
+        "gateDamage": 3
+      },
+      "properties": {
+        "immuneFrontPush": false,
+        "shakenTurnsLeft": 0,
+        "markedByCommander": true,
+        "pushDisabledThisTurn": false
+      },
+      "intentId": "intent_09"
+    }
+  ],
+  "lockedIntentsExample": [
+    {
+      "intentId": "intent_03",
+      "enemyId": "enemy_03",
+      "lockType": "relative_area",
+      "priorityRule": "class_special",
+      "actionKind": "melee_sweep",
+      "originSnapshot": { "x": 5, "y": 2 },
+      "facing": "west",
+      "relativeOffsets": [
+        { "dx": -1, "dy": -1 },
+        { "dx": -1, "dy": 0 },
+        { "dx": -1, "dy": 1 }
+      ],
+      "lineDirection": null,
+      "absoluteTiles": [],
+      "estimatedDamage": 4,
+      "pushVector": null,
+      "createsTerrain": null,
+      "cancelled": false
+    },
+    {
+      "intentId": "intent_07",
+      "enemyId": "enemy_07",
+      "lockType": "fixed_line",
+      "priorityRule": "mode_objective",
+      "actionKind": "ranged_projectile",
+      "originSnapshot": { "x": 7, "y": 1 },
+      "facing": "west",
+      "relativeOffsets": [],
+      "lineDirection": { "dx": -1, "dy": 0, "maxSteps": 4 },
+      "absoluteTiles": [],
+      "estimatedDamage": 3,
+      "pushVector": null,
+      "createsTerrain": null,
+      "cancelled": false
+    },
+    {
+      "intentId": "intent_09",
+      "enemyId": "enemy_09",
+      "lockType": "absolute_tile",
+      "priorityRule": "lethal_or_gate",
+      "actionKind": "lobbed_aoe",
+      "originSnapshot": { "x": 8, "y": 3 },
+      "facing": "west",
+      "relativeOffsets": [],
+      "lineDirection": null,
+      "absoluteTiles": [
+        { "x": 2, "y": 1 },
+        { "x": 1, "y": 1 },
+        { "x": 3, "y": 1 },
+        { "x": 2, "y": 0 },
+        { "x": 2, "y": 2 }
+      ],
+      "estimatedDamage": 4,
+      "pushVector": null,
+      "createsTerrain": null,
+      "cancelled": false
+    }
+  ],
+  "equipmentExamples": [
+    {
+      "itemId": "eq_012",
+      "templateId": "iron_laced_spear",
+      "name": "Tombak Kayu Berlapis",
+      "rarity": "common",
+      "slot": "weapon_or_tool",
+      "allowedClasses": ["line_lancer"],
+      "sellValue": 15,
+      "modifiers": {
+        "attack": 0,
+        "attackAtRange2": 1,
+        "defense": 0,
+        "maxHp": 0,
+        "moveRange": 0,
+        "collisionDamage": 0,
+        "wallCostOverride": null
+      },
+      "specialEffectId": null,
+      "location": {
+        "type": "ground_drop",
+        "ownerUnitId": null,
+        "tile": { "x": 6, "y": 4 }
+      },
+      "relic": {
+        "isRelic": true,
+        "tag": "tekad_pendahulu",
+        "previousOwnerId": "unit_004",
+        "previousOwnerName": "Raka",
+        "lostAtWaveOrFloor": "floor_4"
+      }
+    },
+    {
+      "itemId": "eq_005",
+      "templateId": "framed_wooden_shield",
+      "name": "Perisai Kayu Berbingkai",
+      "rarity": "common",
+      "slot": "armor_or_charm",
+      "allowedClasses": ["shield_guard", "line_lancer"],
+      "sellValue": 15,
+      "modifiers": {
+        "attack": 0,
+        "defenseFront": 1,
+        "maxHp": 0,
+        "moveRange": 0,
+        "collisionDamage": 0,
+        "wallCostOverride": null
+      },
+      "specialEffectId": null,
+      "location": {
+        "type": "equipped",
+        "ownerUnitId": "unit_002",
+        "tile": null
+      },
+      "relic": {
+        "isRelic": false,
+        "tag": null,
+        "previousOwnerId": null,
+        "previousOwnerName": null,
+        "lostAtWaveOrFloor": null
+      }
+    },
+    {
+      "itemId": "eq_099",
+      "templateId": "ancient_commander_medal",
+      "name": "Medali Komandan Kuno",
+      "rarity": "elite",
+      "slot": "armor_or_charm",
+      "allowedClasses": [
+        "shield_guard",
+        "line_lancer",
+        "sharpshooter",
+        "shadow_scout",
+        "field_medic"
+      ],
+      "sellValue": 60,
+      "modifiers": {
+        "attack": 0,
+        "defense": 0,
+        "maxHp": 0,
+        "moveRange": 0,
+        "collisionDamage": 0,
+        "wallCostOverride": null
+      },
+      "specialEffectId": "aura_rally_on_revive_or_death",
+      "location": {
+        "type": "expedition_satchel",
+        "ownerUnitId": null,
+        "tile": null
+      },
+      "relic": {
+        "isRelic": false,
+        "tag": null,
+        "previousOwnerId": null,
+        "previousOwnerName": null,
+        "lostAtWaveOrFloor": null
+      }
+    }
+  ],
+  "memorialArchiveExample": [
+    {
+      "archiveCode": "004",
+      "unitId": "unit_004",
+      "name": "Raka",
+      "classId": "line_lancer",
+      "initialStars": 1,
+      "traits": {
+        "positive": "iron_hands",
+        "flaw": "quick_fatigue"
+      },
+      "serviceRecord": {
+        "wavesSurvived": 5,
+        "floorsCleared": 3,
+        "toughnessLevelsGained": 2,
+        "elitesDefeated": 1
+      },
+      "lastBond": {
+        "partnerId": "unit_002",
+        "partnerName": "Sera",
+        "type": "blood_debt",
+        "formedAt": "wave_3"
+      },
+      "deathChronicle": {
+        "runNumber": 1,
+        "locationType": "tower_expedition",
+        "stageLabel": "Lantai 4",
+        "causeType": "downed_executed",
+        "killerArchetypeId": "iron_knight",
+        "summaryText": "Gugur di Lantai 4 akibat serangan Ksatria Besi saat menahan status sekarat"
+      },
+      "gearSummary": {
+        "recoveredItems": [
+          {
+            "itemId": "eq_012",
+            "name": "Tombak Kayu Berlapis",
+            "relicLabel": "Peninggalan Raka"
+          }
+        ],
+        "lostItems": [
+          {
+            "itemId": "eq_013",
+            "name": "Rompi Kulit Tipis"
+          }
+        ]
+      },
+      "legacy": {
+        "coins": 10,
+        "fiber": 0,
+        "claimedForNextRun": false
+      },
+      "epitaph": "Ia bukan prajurit terkuat di barak, namun tidak pernah mundur selangkah pun dari ambang gerbang."
+    }
+  ],
+  "eventCardsExample": [
+    {
+      "eventId": "evt_empty_barracks_seat",
+      "title": "Meja Kosong di Barak",
+      "triggerBadge": "Duka Memorial",
+      "conditions": {
+        "requireRecentMemorial": true,
+        "requireBondType": null,
+        "minWaveOrFloor": 1,
+        "cooldownRuns": 1
+      },
+      "featuredUnitSlots": ["mourning_partner", "fallen_memorial_unit"],
+      "narrativeText": "Bangku {fallenName} di sudut barak masih dibiarkan utuh dengan segelas air dingin yang belum tersentuh. {partnerName} menatap perlengkapan peninggalannya dalam diam, sementara anggota lain menunggu keputusan Anda sebelum matahari terbit.",
+      "choices": [
+        {
+          "choiceId": "a_moment_of_silence",
+          "label": "Bacakan nama {fallenName} dan beri hening sejenak",
+          "effects": [
+            {
+              "target": "all_active_units",
+              "stat": "shakenTurnsLeft",
+              "operation": "set",
+              "value": 0,
+              "tone": "positive"
+            }
+          ]
+        },
+        {
+          "choiceId": "b_reorganize_rations",
+          "label": "Perintahkan pembersihan barak dan bagi sisa jatah",
+          "effects": [
+            {
+              "target": "resources",
+              "stat": "coins",
+              "operation": "add",
+              "value": 10,
+              "tone": "positive"
+            },
+            {
+              "target": "mourning_partner",
+              "stat": "shakenTurnsLeft",
+              "operation": "set",
+              "value": 1,
+              "tone": "warning"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expeditionSatchelExample": {
+    "isActive": true,
+    "deployedUnitIds": ["unit_001", "unit_002", "unit_003", "unit_004"],
+    "maxFloorTarget": 6,
+    "currentFloor": 4,
+    "highestClearedFloor": 3,
+    "checkpointUnlocked": false,
+    "floorInProgress": true,
+    "securedLoot": {
+      "coins": 65,
+      "iron": 5,
+      "fiber": 4,
+      "towerCore": 1,
+      "equipmentIds": []
+    },
+    "pendingFloorLoot": {
+      "coins": 35,
+      "iron": 3,
+      "fiber": 2,
+      "towerCore": 1,
+      "equipmentIds": []
+    },
+    "retreatPreview": {
+      "plannedRetreat": {
+        "available": false,
+        "coinsKept": 65,
+        "ironKept": 5,
+        "fiberKept": 4,
+        "towerCoreKept": 1
+      },
+      "controlledEvac": {
+        "available": true,
+        "requiresExitTile": true,
+        "hasDownedUnit": false,
+        "exitFeeCoins": 15,
+        "coinsKept": 30,
+        "ironKept": 2,
+        "fiberKept": 2,
+        "towerCoreKept": 0
+      },
+      "chaoticEvac": {
+        "available": true,
+        "coinsKept": 26,
+        "ironKept": 2,
+        "fiberKept": 2,
+        "towerCoreKept": 0,
+        "abandonedUnitIds": []
+      }
+    }
+  },
+  "autoSaveSnapshotExample": {
+    "schemaVersion": "1.0.0",
+    "saveId": "run_001_slot_auto",
+    "savedAt": "2026-12-17T22:10:00+07:00",
+    "commitSequence": 148,
+    "checksum": "sha256:9f84c2e1b7a0...",
+    "rngState": {
+      "seed": 8492017,
+      "stepCount": 42
+    },
+    "appContext": {
+      "activeScreen": "tactical_battle",
+      "battleMode": "tower_expedition",
+      "turnPhase": "player_turn",
+      "turnNumber": 3,
+      "waveOrFloor": 4,
+      "runNumber": 1,
+      "runStatus": "in_progress"
+    },
+    "fortressState": {
+      "gateHp": 9,
+      "gateMaxHp": 10,
+      "resources": {
+        "coins": 40,
+        "iron": 2,
+        "fiber": 1,
+        "towerCore": 0
+      },
+      "facilities": {
+        "gateAndWall": 1,
+        "barracks": 1,
+        "trainingGround": 1,
+        "fieldHospital": 1,
+        "recruitmentAndMemorial": 1
+      },
+      "pityCounters": {
+        "sinceThreeStarOrHigher": 3,
+        "threeStarGuaranteeAt": 6,
+        "sinceFourStar": 12,
+        "fourStarGuaranteeAt": 21
+      },
+      "commanderCharges": {
+        "remaining": 1,
+        "maxPerTurn": 1
+      }
+    },
+    "undoBuffer": {
+      "canUndoMove": true,
+      "actionCommitted": false,
+      "unitId": "unit_002",
+      "originTile": { "x": 1, "y": 1 },
+      "originFacing": "east"
+    },
+    "activeBattle": {
+      "gridRef": "tower_floor_04",
+      "selectedUnitId": "unit_002",
+      "grid": {},
+      "enemies": [],
+      "lockedIntents": [],
+      "pendingPreviewTarget": null
+    },
+    "expeditionSatchel": {},
+    "roster": [],
+    "equipment": [],
+    "memorialArchive": [],
+    "pendingEventCard": null,
+    "deviceSettings": {
+      "orientationMode": "landscape",
+      "highContrastBorders": true,
+      "fpsCap": 60,
+      "hapticsEnabled": true
+    }
+  },
+  "autoSaveProtocol": {
+    "atomicWriteSteps": [
+      "Serialize JSON snapshot to autosave.tmp",
+      "Flush buffer to disk",
+      "Compute and verify SHA-256 checksum",
+      "Copy previous valid autosave.json to autosave.bak",
+      "Atomically rename autosave.tmp to autosave.json"
+    ],
+    "fallbackOnCorruption": "If autosave.json fails JSON decode or checksum verification, load autosave.bak.",
+    "saveTriggerPoints": [
+      "Every turn phase transition",
+      "After attack, heal, push, or trap confirmation",
+      "After floor completion or retreat decision",
+      "After facility upgrade, crafting, or recruitment pull",
+      "After choosing an event card option"
+    ],
+    "permadeathIntegrity": "Clear undoBuffer.canUndoMove to false and commit snapshot immediately after any action executes so force-quitting cannot revert downed or dead states.",
+    "resumeSafety": "Always reset pendingPreviewTarget to null on load to prevent accidental touch execution."
+  }
+}
