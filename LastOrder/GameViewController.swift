@@ -114,7 +114,7 @@ final class GameViewController: UIViewController, GameSceneHUDDelegate {
         pendingLoadedSave = loaded
         let wave = loaded.snapshot.appContext.waveOrFloor
         let turn = loaded.snapshot.appContext.turnNumber
-        let suffix = loaded.usedBackup ? " (cadangan)" : ""
+        let suffix = loaded.source == .backup ? " (cadangan)" : ""
         resumeLabel.text = "Sesi tersimpan: Gelombang \(wave) · Putaran \(turn)\(suffix)"
         resumeBanner.isHidden = false
     }
@@ -504,7 +504,7 @@ final class GameViewController: UIViewController, GameSceneHUDDelegate {
         pendingLoadedSave = nil
         resumeBanner.isHidden = true
         gameScene.applyLoadedSnapshot(loaded)
-        if loaded.snapshot.appContext.activeScreen == .preparationHub {
+        if loaded.snapshot.appContext.activeScreen == .preparation {
             showPreparationOverlay()
         }
         if let card = loaded.snapshot.pendingEventCard {

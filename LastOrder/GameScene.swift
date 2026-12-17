@@ -918,7 +918,7 @@ final class GameScene: SKScene {
     }
 
     func loadExistingSaveIfAny() -> AutoSaveLoadResult? {
-        autoSaveManager.loadSnapshot()
+        try? autoSaveManager.loadSnapshot()
     }
 
     func applyLoadedSnapshot(_ result: AutoSaveLoadResult) {
@@ -938,7 +938,7 @@ final class GameScene: SKScene {
     }
 
     func openPreparation() {
-        snapshot.appContext.activeScreen = .preparationHub
+        snapshot.appContext.activeScreen = .preparation
         persistSnapshot()
         onOpenPreparationRequested?()
     }
@@ -1113,11 +1113,11 @@ final class GameScene: SKScene {
 
         if completedWave < GameConstants.Combat.totalWaves {
             snapshot.appContext.waveOrFloor = completedWave + 1
-            snapshot.appContext.activeScreen = .preparationHub
+            snapshot.appContext.activeScreen = .preparation
         } else {
             snapshot.appContext.runStatus = .victory
             snapshot.fortressState.completedRunsCount = (snapshot.fortressState.completedRunsCount ?? 0) + 1
-            snapshot.appContext.activeScreen = .preparationHub
+            snapshot.appContext.activeScreen = .preparation
         }
 
         let card = EventCardEngine.pickEligibleCard(for: snapshot)
